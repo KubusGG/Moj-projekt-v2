@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egzamin zawodowy</title>
+    <!-- Biblioteka do interaktywnego Drag & Drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <!-- Zewnętrzny plik ze stylami CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Egzamin zawodowy</h1>
+    </header>
+
+    <div id="exam-app">
+        <!-- Loader przed załadowaniem danych z bazy -->
+        <p style="text-align:center; font-size: 1.2rem; color: #64748b;">Trwa ładowanie pytań z bazy danych...</p>
+    </div>
+
+    <button class="btn-submit" onclick="sprawdzEgzamin()">Zakończ egzamin i sprawdź wynik</button>
+</div>
+
+<script>
+    let daneEgzaminu = [];
+
+    async function zaladujEgzamin() {
+        try {
+            const response = await fetch('api.php');
+            daneEgzaminu = await response.json();
+            
+            const container = document.getElementById('exam-app');
+            container.innerHTML = ''; 
+
+            daneEgzaminu.forEach((pytanie, index) => {
+                const widget = document.createElement('div');
+                widget.className = 'widget';
+                widget.id = `widget-${pytanie.id}`;
+                
+                let html = `<h3>${index + 1}. ${pytanie.content}</h3>`;
+
+                // 1. QUIZ
+                if (pytanie.question_type === 'quiz' || pytanie.question_type === 'quiz_multiple') {
+                    pytanie.options.forEach(opt => {
+                        const type = pytanie.question_type === 'quiz' ? 'radio' : 'checkbox';
+                        html += `
+                            <label class="option-item">
+                                <input type="${type}" name="q_${pytanie.id}" value="${opt.id}">
+                                ${opt.option_text}
+                            </label>`;
+                    });
+                } 
+                
+                // 2. SELECT
+                else if (pytanie.question_type === 'select') {
+                    let selectHtml = `<select name="q_${pytanie.id}"><option value="">-- wybierz --</option>`;
+                    pytanie.options.forEach(opt => {
+                        selectHtml += `<option value="${opt.id}">${opt.option_text}</option>`;
+                    });
+                    selectHtml += `</select>`;
+                    html = `<h3>${index + 1}. ${pytanie.content.replace('___', selectHtml)}</h3>`;
+                }
+
+                // 3. DRAG AND DROP
+                else if (pytanie.question_type === 'drag_and_drop') {
+                    html += `<span class="helper-text">📌 Złap i przeciągnij klocki, aby ułożyć je w poprawnej kolejności z góry na dół.</span>`;
+                    
+                    let zlosowaneOpcje = [...pytanie.options].sort(() => Math.random() - 0.5);
+                    
+                    html += `<div class="sortable-container" id="dd_${pytanie.id}" style="display:flex; flex-direction:column; gap:10px;">`;
+                    zlosowaneOpcje.forEach(opt => {
+                        html += `<div class="sortable-item" data-match="${opt.match_text}">
+                                    <span class="drag-icon">⋮⋮</span> ${opt.option_text}
+                                 </div>`;
+                    });
+                    html += `</div>`;
+                }
+
+                // 4. CONNECT MATCHER
+                else if (pytanie.question_type === 'connect_matcher') {
+                    html += `<span class="helper-text">📌 Przeciągnij elementy z prawej kolumny, aby dopasować je do haseł po lewej.</span>`;
+                    html += `<div style="display:flex; gap: 20px;">`;
+                    
+                    // Lewa kolumna
+                    html += `<div style="flex: 1; display:flex; flex-direction:column; gap:10px;">`;
+                    pytanie.options.forEach(opt => {
+                        html += `<div class="static-box">${opt.option_text}</div>`;
+                    });
+                    html += `</div>`;
+
+                    // Prawa kolumna
+                    let zlosowaneOpcje = [...pytanie.options].sort(() => Math.random() - 0.5);
+                    html += `<div class="sortable-container" id="cm_${pytanie.id}" style="flex: 1; display:flex; flex-direction:column; gap:10px;">`;
+                    zlosowaneOpcje.forEach(opt => {
+                        html += `<div class="sortable-item" data-match="${opt.option_text}">
+                                    <span class="drag-icon">⋮⋮</span> ${opt.match_text}
+                                 </div>`;
+                    });
+                    html += `</div>`;
+                    
+                    html += `</div>`;
+                }
+
+                widget.innerHTML = html;
+                container.appendChild(widget);
+            });
+
+            // Aktywacja SortableJS
+            daneEgzaminu.forEach(pytanie => {
+                if (pytanie.question_type === 'drag_and_drop') {
+                    new Sortable(document.getElementById(`dd_${pytanie.id}`), {
+                        animation: 150,
+                        ghostClass: 'sortable-ghost'
+                    });
+                } else if (pytanie.question_type === 'connect_matcher') {
+                    new Sortable(document.getElementById(`cm_${pytanie.id}`), {
+                        animation: 150,
+                        ghostClass: 'sortable-ghost'
+                    });
+                }
+            });
+
+        } catch (error) {
+            console.error('Błąd:', error);
+            document.getElementById('exam-app').innerHTML = '<p style="color:red; text-align:center;">Nie udało się połączyć z bazą danych.</p>';
+        }
+    }
+
+    function sprawdzEgzamin() {
+        let zdobytePunkty = 0;
+        let maxPunkty = daneEgzaminu.length;
+
+        daneEgzaminu.forEach(pytanie => {
+            let czyPoprawne = false;
+            let widgetDiv = document.getElementById(`widget-${pytanie.id}`);
+
+            if (pytanie.question_type === 'quiz') {
+                const zaznaczone = document.querySelector(`input[name="q_${pytanie.id}"]:checked`);
+                if (zaznaczone && pytanie.options.find(o => o.id == zaznaczone.value)?.is_correct) czyPoprawne = true;
+            } 
+            else if (pytanie.question_type === 'quiz_multiple') {
+                const zaznaczone = Array.from(document.querySelectorAll(`input[name="q_${pytanie.id}"]:checked`)).map(i => parseInt(i.value));
+                const poprawne = pytanie.options.filter(o => o.is_correct).map(o => o.id);
+                czyPoprawne = JSON.stringify(zaznaczone.sort()) === JSON.stringify(poprawne.sort());
+            }
+            else if (pytanie.question_type === 'select') {
+                const select = document.querySelector(`select[name="q_${pytanie.id}"]`);
+                if (select?.value && pytanie.options.find(o => o.id == select.value)?.is_correct) czyPoprawne = true;
+            } 
+            else if (pytanie.question_type === 'drag_and_drop') {
+                const elementy = document.getElementById(`dd_${pytanie.id}`).querySelectorAll('.sortable-item');
+                let wszystkoDobrze = true;
+                elementy.forEach((el, index) => {
+                    if (parseInt(el.getAttribute('data-match')) !== (index + 1)) wszystkoDobrze = false;
+                });
+                czyPoprawne = wszystkoDobrze;
+            } 
+            else if (pytanie.question_type === 'connect_matcher') {
+                const elementy = document.getElementById(`cm_${pytanie.id}`).querySelectorAll('.sortable-item');
+                let wszystkoDobrze = true;
+                elementy.forEach((el, index) => {
+                    if (el.getAttribute('data-match') !== pytanie.options[index].option_text) wszystkoDobrze = false;
+                });
+                czyPoprawne = wszystkoDobrze;
+            }
+
+            // Aplikowanie stylów po sprawdzeniu
+            if (czyPoprawne) {
+                zdobytePunkty++;
+                widgetDiv.style.borderTop = "5px solid var(--success)"; 
+                widgetDiv.style.backgroundColor = "#f0fdf4";
+                widgetDiv.style.boxShadow = "0 0 15px rgba(16, 185, 129, 0.2)";
+            } else {
+                widgetDiv.style.borderTop = "5px solid var(--error)"; 
+                widgetDiv.style.backgroundColor = "#fef2f2";
+                widgetDiv.style.boxShadow = "0 0 15px rgba(239, 68, 68, 0.2)";
+            }
+        });
+
+        const procent = Math.round((zdobytePunkty / maxPunkty) * 100);
+        
+        alert(`EGZAMIN ZAKOŃCZONY!\n\nTwój wynik to: ${zdobytePunkty} / ${maxPunkty} punktów\nUzyskujesz: ${procent}%`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    zaladujEgzamin();
+</script>
+
+</body>
+</html>

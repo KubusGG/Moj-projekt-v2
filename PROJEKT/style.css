@@ -1,0 +1,189 @@
+/* NOWOCZESNE ZMIENNE KOLORYSTYCZNE */
+:root {
+    --primary: #4f46e5;       /* Główny niebiesko-fioletowy */
+    --primary-hover: #4338ca;
+    --bg-color: #f1f5f9;      /* Jasnoszare tło strony */
+    --card-bg: #ffffff;       /* Białe tło pytań */
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;       /* Zielony dla poprawnych */
+    --error: #ef4444;         /* Czerwony dla błędnych */
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 30px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.container {
+    max-width: 850px;
+    width: 100%;
+}
+
+/* NAGŁÓWEK */
+header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+h1 {
+    font-size: 2.8rem;
+    color: var(--text-main);
+    margin: 0;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+}
+
+/* KARTY Z PYTANIAMI */
+.widget {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+    margin-bottom: 30px;
+    border-top: 5px solid var(--primary);
+    transition: all 0.3s ease;
+}
+
+.widget h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.25rem;
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+/* OPCJE QUIZ (Radio / Checkbox) */
+.option-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    margin: 10px 0;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    font-size: 1rem;
+}
+
+.option-item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.option-item input {
+    margin-right: 15px;
+    transform: scale(1.2);
+    cursor: pointer;
+}
+
+/* LISTY ROZWIJANE (Select) */
+select {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    font-size: 1rem;
+    color: var(--text-main);
+    background-color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: pointer;
+}
+
+select:focus {
+    border-color: var(--primary);
+}
+
+/* ELEMENTY INTERAKTYWNE (Drag & Drop / Connect Matcher) */
+.static-box {
+    padding: 15px;
+    background: #e2e8f0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    min-height: 45px;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.sortable-item {
+    padding: 15px;
+    background: #fff;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    cursor: grab;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    user-select: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.sortable-item:hover {
+    border-color: var(--primary);
+    background-color: #f8fafc;
+}
+
+.sortable-item:active {
+    cursor: grabbing;
+    transform: scale(0.98);
+}
+
+.sortable-ghost {
+    opacity: 0.3;
+    background-color: var(--primary);
+}
+
+.drag-icon {
+    color: #94a3b8;
+    margin-right: 15px;
+    font-size: 1.2rem;
+}
+
+.helper-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    display: block;
+}
+
+/* PRZYCISK WYŚLIJ */
+.btn-submit {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 18px 40px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 60px;
+    box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+    transition: background-color 0.3s, transform 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-submit:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
